@@ -74,15 +74,24 @@
 #' +-- PACKAGES.gz
 #' +-- PACKAGES.rds
 #' +-- Rmpi_0.7-4.1.1.tar.gz
-#' +-- textshaping_1.1.0.1.tar.gz
+#' +-- textshaping_1.1.0-0-0-1.0.5.tar.gz
 #' ```
 #' The index files are created by calling
 #' `tools::write_PACKAGES("revdep/lib_patched/src/contrib", type = "source")`.
 #' It is an error if the folder exists but has no package index.
 #'
-#' A patched package must have a higher version than the one in the other
-#' repositories, e.g. `1.1.0.1` instead of `1.1.0`, because \R installs the
-#' latest version available, regardless of the order of the repositories.
+#' A patched package must have a higher version than the one on CRAN or
+#' Bioconductor. If the versions are the same, a copy of the latter that is
+#' already in the **crancache** cache is installed instead.
+#' We recommend the version format `{new}-0-0-{old}`, where `{new}` is the
+#' version being replaced and `{old}` is the version that the code is based on.
+#' For example, if \pkg{textshaping} 1.1.0 fails to install, but 1.0.5 works,
+#' then use the 1.0.5 source code with version `1.1.0-0-0-1.0.5`.
+#' This version is higher than 1.1.0, but lower than, say, 1.1.0.1 and 1.1.1,
+#' which means that a newer release automatically takes over.
+#' Note that reverse dependencies requiring `textshaping (>= 1.1.0)` will
+#' accept this patched version, although it has the code of 1.0.5.
+#' Use [revdep_patch()] to create such a patched package.
 #'
 #' @section Examples:
 #' Here are some examples how to call this function from the command-line:

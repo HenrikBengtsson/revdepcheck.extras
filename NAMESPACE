@@ -15,6 +15,7 @@ export(revdep_children)
 export(revdep_grandchildren)
 export(revdep_init)
 export(revdep_over_time)
+export(revdep_patch)
 export(revdep_pkgs_with_status)
 export(revdep_precache)
 export(revdep_preinstall)
@@ -49,11 +50,17 @@ importFrom(revdepcheck,
   revdep_summary,
   revdep_todo
 )
-importFrom(tools,R_user_dir)
+importFrom(tools,
+  R_user_dir,
+  write_PACKAGES
+)
 importFrom(utils,
   available.packages,
+  download.file,
   file_test,
   help,
   packageVersion,
-  str
+  str,
+  tar,
+  untar
 )

@@ -2,6 +2,9 @@
 
 ## New Features
 
+ * Add `revdep_patch()` for replacing a broken package release with
+   the source code of an older version in `revdep/lib_patched/`.
+
  * `run()` now prepends the local package repository
    `revdep/lib_patched/`, if it exists, to R option `repos`. This can
    be used to install patched versions of hard-to-install packages, or
