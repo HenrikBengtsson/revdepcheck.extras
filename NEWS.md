@@ -2,6 +2,11 @@
 
 ## New Features
 
+ * `run()` now prepends the local package repository
+   `revdep/lib_patched/`, if it exists, to R option `repos`. This can
+   be used to install patched versions of hard-to-install packages, or
+   of packages that are broken on the current operating system.
+
  * `check()` now asserts, before doing any other work, that a site
    library pre-populated with the 'callr' package (and its recursive
    dependencies) is on `.Library.site`. Without this, `revdepcheck`'s

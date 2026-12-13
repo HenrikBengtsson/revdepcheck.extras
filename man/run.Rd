@@ -74,6 +74,31 @@ Show results:
 }\if{html}{\out{</div>}}
 }
 
+\section{Patched packages}{
+
+If folder \file{revdep/lib_patched/} exists, it is prepended to \R option
+\code{repos} as a local package repository named \code{lib_patched}.
+This can be used to install patched versions of hard-to-install packages,
+or of packages that are broken on the current operating system.
+The folder should be structured as a CRAN-like source repository, e.g.
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{revdep/lib_patched/src/contrib/
++-- PACKAGES
++-- PACKAGES.gz
++-- PACKAGES.rds
++-- Rmpi_0.7-4.1.1.tar.gz
++-- textshaping_1.1.0.1.tar.gz
+}\if{html}{\out{</div>}}
+
+The index files are created by calling
+\code{tools::write_PACKAGES("revdep/lib_patched/src/contrib", type = "source")}.
+It is an error if the folder exists but has no package index.
+
+A patched package must have a higher version than the one in the other
+repositories, e.g. \verb{1.1.0.1} instead of \verb{1.1.0}, because \R installs the
+latest version available, regardless of the order of the repositories.
+}
+
 \section{Examples}{
 
 Here are some examples how to call this function from the command-line:

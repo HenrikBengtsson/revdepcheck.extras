@@ -62,6 +62,28 @@
 #' --list-new            List new packages that did not exist at last run
 #' ```
 #'
+#' @section Patched packages:
+#' If folder \file{revdep/lib_patched/} exists, it is prepended to \R option
+#' `repos` as a local package repository named `lib_patched`.
+#' This can be used to install patched versions of hard-to-install packages,
+#' or of packages that are broken on the current operating system.
+#' The folder should be structured as a CRAN-like source repository, e.g.
+#' ```
+#' revdep/lib_patched/src/contrib/
+#' +-- PACKAGES
+#' +-- PACKAGES.gz
+#' +-- PACKAGES.rds
+#' +-- Rmpi_0.7-4.1.1.tar.gz
+#' +-- textshaping_1.1.0.1.tar.gz
+#' ```
+#' The index files are created by calling
+#' `tools::write_PACKAGES("revdep/lib_patched/src/contrib", type = "source")`.
+#' It is an error if the folder exists but has no package index.
+#'
+#' A patched package must have a higher version than the one in the other
+#' repositories, e.g. `1.1.0.1` instead of `1.1.0`, because \R installs the
+#' latest version available, regardless of the order of the repositories.
+#'
 #' @section Examples:
 #' Here are some examples how to call this function from the command-line:
 #' ```sh
@@ -104,6 +126,24 @@ run <- function(pkg = ".", ..., warn = 1L, args = base::commandArgs(trailingOnly
   force <- FALSE
   if ("--force" %in% args) {
     force <- TRUE
+  }
+
+  ## Use patched package repository in revdep/lib_patched/?
+  path <- file.path(pkg, "revdep", "lib_patched")
+  if (file_test("-d", path)) {
+    path <- normalizePath(path, mustWork = TRUE)
+    contrib <- file.path(path, "src", "contrib")
+    ## A repository without a package index produces warnings, which
+    ## revdepcheck promotes to errors when installing packages
+    if (!file_test("-f", file.path(contrib, "PACKAGES"))) {
+      stop(sprintf("Folder %s has no package index. To create one, call tools::write_PACKAGES(\"%s\", type = \"source\")", sQuote(path), contrib))
+    }
+    url <- paste0("file://", path)
+    repos <- getOption("repos")
+    repos <- repos[!names(repos) %in% "lib_patched"]
+    oopts_repos <- options(repos = c(lib_patched = url, repos))
+    on.exit(options(oopts_repos), add = TRUE)
+    message(sprintf("Using patched package repository: %s", sQuote(url)))
   }
 
   assert_repos()
