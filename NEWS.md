@@ -34,6 +34,7 @@
 
  * Add `ulimit_n()` and `assert_ulimit_n()`.
 
+
 # Version 0.8.0 [2026-10-10]
 
 ## Significant changes
@@ -146,6 +147,7 @@
 
  * CLI option `--add-all` of `run()` failed to add reverse
    dependencies.
+
 
 # Version 0.7.0 [2025-07-10]
 
