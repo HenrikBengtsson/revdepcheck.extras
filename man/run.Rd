@@ -74,6 +74,40 @@ Show results:
 }\if{html}{\out{</div>}}
 }
 
+\section{Patched packages}{
+
+If folder \file{revdep/lib_patched/} exists, it is prepended to \R option
+\code{repos} as a local package repository named \code{lib_patched}.
+This can be used to install patched versions of hard-to-install packages,
+or of packages that are broken on the current operating system.
+The folder should be structured as a CRAN-like source repository, e.g.
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{revdep/lib_patched/src/contrib/
++-- PACKAGES
++-- PACKAGES.gz
++-- PACKAGES.rds
++-- Rmpi_0.7-4.1.1.tar.gz
++-- textshaping_1.1.0-0-0-1.0.5.tar.gz
+}\if{html}{\out{</div>}}
+
+The index files are created by calling
+\code{tools::write_PACKAGES("revdep/lib_patched/src/contrib", type = "source")}.
+It is an error if the folder exists but has no package index.
+
+A patched package must have a higher version than the one on CRAN or
+Bioconductor. If the versions are the same, a copy of the latter that is
+already in the \strong{crancache} cache is installed instead.
+We recommend the version format \code{{new}-0-0-{old}}, where \code{{new}} is the
+version being replaced and \code{{old}} is the version that the code is based on.
+For example, if \pkg{textshaping} 1.1.0 fails to install, but 1.0.5 works,
+then use the 1.0.5 source code with version \verb{1.1.0-0-0-1.0.5}.
+This version is higher than 1.1.0, but lower than, say, 1.1.0.1 and 1.1.1,
+which means that a newer release automatically takes over.
+Note that reverse dependencies requiring \verb{textshaping (>= 1.1.0)} will
+accept this patched version, although it has the code of 1.0.5.
+Use \code{\link[=revdep_patch]{revdep_patch()}} to create such a patched package.
+}
+
 \section{Examples}{
 
 Here are some examples how to call this function from the command-line:
@@ -86,8 +120,10 @@ Rscript -e revdepcheck.extras::run --args --list-todo
 Rscript -e revdepcheck.extras::run --args --preinstall-children
 Rscript -e revdepcheck.extras::run --args --preinstall-todo
 
-R_REVDEPCHECK_NUM_WORKERS=8 NCPUS=8 Rscript -e revdepcheck.extras::run --args --preinstall-children
-R_REVDEPCHECK_NUM_WORKERS=1 R_REVDEPCHECK_TIMEOUT=60 Rscript -e revdepcheck.extras::run
+# Preinstall children in 8 concurrent blocks
+NSLOTS=8 Rscript -e revdepcheck.extras::run --args --preinstall-children
+
+R_REVDEPCHECK_NUM_WORKERS=4 R_PARALLELLY_AVAILABLECORES_FALLBACK=2 R_REVDEPCHECK_TIMEOUT=120 Rscript -e revdepcheck.extras::run
 TAR_SKIP_CLUSTERMQ=true xvfb-run Rscript -e revdepcheck.extras::run
 }\if{html}{\out{</div>}}
 }
